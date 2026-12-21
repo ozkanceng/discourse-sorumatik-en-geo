@@ -13,6 +13,44 @@ const EXPERT_AUTHORS = new Set([
 const ID_PATTERN =
   /\b(tugas|diskusi|kewirausahaan|bahasa-indonesia|hukum-bisnis|literasi-informasi|kewarganegaraan|pancasila|manajemen|akuntansi|ekonomi|sebuah|perusahaan|merupakan|jelaskan|analisis)\b/i;
 
+const UT_COURSE_HUBS = [
+  {
+    match: /kewirausahaan|kewirausaha/i,
+    course: "Kewirausahaan di Era Digital (UT)",
+    links: [
+      { label: "Tugas 1", url: "https://en.sorumatik.co/t/tugas-1-kewirausahaan-di-era-digital/326170" },
+      { label: "Diskusi 2", url: "https://en.sorumatik.co/t/diskusi-2-kewirausahaan-di-era-digital/326132" },
+      { label: "Diskusi 4", url: "https://en.sorumatik.co/t/diskusi-4-kewirausahaan-di-era-digital/326210" },
+      { label: "Diskusi 6", url: "https://en.sorumatik.co/t/diskusi6-kewirausahaan-di-era-digital/326362" },
+      { label: "Diskusi 8", url: "https://en.sorumatik.co/t/diskusi8-kewirausaha-diera-digital/326794" },
+    ],
+  },
+  {
+    match: /bahasa[\s-]*indonesia/i,
+    course: "Bahasa Indonesia (MKWU4108 — UT)",
+    links: [
+      { label: "Diskusi 6 Bahasa Indonesia", url: "https://en.sorumatik.co/t/diskusi-6-bahasa-indonesia/325245" },
+      { label: "Indeks Lengkap UT", url: UT_HUB_URL },
+    ],
+  },
+  {
+    match: /literasi[\s-]*informasi/i,
+    course: "Literasi Informasi (UT)",
+    links: [
+      { label: "Panduan Literasi Informasi", url: "https://en.sorumatik.co/t/literasi-informasi/326357" },
+      { label: "Indeks Lengkap UT", url: UT_HUB_URL },
+    ],
+  },
+  {
+    match: /hukum[\s-]*bisnis/i,
+    course: "Hukum Bisnis (EKMA4316 — UT)",
+    links: [
+      { label: "Pembahasan Hukum Bisnis", url: "https://en.sorumatik.co/t/hukum-bisnis/326078" },
+      { label: "Indeks Lengkap UT", url: UT_HUB_URL },
+    ],
+  },
+];
+
 function gcd(a, b) {
   let x = Math.abs(a);
   let y = Math.abs(b);
@@ -325,13 +363,33 @@ function mountCalculator(calc) {
   });
 }
 
-function mountIndonesianHubBox() {
+function enrichIndonesianMeta(titleText) {
+  const cleanTitle = titleText.replace(/\s*-\s*[^-]+-\s*Sorumatik.*$/i, "").trim();
+  const meta = document.querySelector('meta[name="description"]');
+  if (meta && (!meta.content || meta.content.trim().length < 75)) {
+    meta.content = `Pembahasan lengkap, analisis langkah demi langkah, dan referensi jawaban untuk ${cleanTitle} — Panduan Diskusi & Tugas Universitas Terbuka (UT) di Sorumatik.`;
+  }
+}
+
+function mountIndonesianHubBox(path, titleText) {
   if (document.querySelector(".sorm-id-hub-box")) return;
   const target = document.querySelector(".topic-post .cooked");
   if (!target) return;
+
+  const matchedCourse = UT_COURSE_HUBS.find(
+    (h) => h.match.test(path) || h.match.test(titleText)
+  );
   const box = document.createElement("aside");
   box.className = "sorm-id-hub-box";
-  box.innerHTML = `<strong>Panduan Universitas Terbuka (UT):</strong> Lihat indeks lengkap pembahasan Diskusi &amp; Tugas per mata kuliah di <a href="${UT_HUB_URL}">Indonesian University Study Hub</a>.`;
+
+  if (matchedCourse) {
+    const linksHtml = matchedCourse.links
+      .map((l) => `<a href="${l.url}">${l.label}</a>`)
+      .join(" · ");
+    box.innerHTML = `<strong>Hub Mata Kuliah — ${matchedCourse.course}:</strong> ${linksHtml}<br><small>Lihat semua mata kuliah di <a href="${UT_HUB_URL}">Indonesian University Study Hub (UT)</a>.</small>`;
+  } else {
+    box.innerHTML = `<strong>Panduan Universitas Terbuka (UT):</strong> Lihat indeks lengkap pembahasan Diskusi &amp; Tugas per mata kuliah di <a href="${UT_HUB_URL}">Indonesian University Study Hub</a>.`;
+  }
   target.appendChild(box);
 }
 
@@ -348,6 +406,10 @@ export default apiInitializer("1.8.0", (api) => {
     const isIndonesian = ID_PATTERN.test(path) || ID_PATTERN.test(titleText);
     const detectedLang = isIndonesian ? "id" : "en";
     document.documentElement.lang = detectedLang;
+
+    if (isIndonesian) {
+      enrichIndonesianMeta(titleText);
+    }
 
     document
       .querySelectorAll('script[type="application/ld+json"]:not(#sorm-en-calc-schema)')
@@ -379,7 +441,7 @@ export default apiInitializer("1.8.0", (api) => {
     requestAnimationFrame(() => {
       if (isIndonesian) {
         upsertJsonLd("sorm-en-calc-schema", null);
-        mountIndonesianHubBox();
+        mountIndonesianHubBox(path, titleText);
         return;
       }
       const matched = CALCULATORS.find(
