@@ -1,0 +1,123 @@
+/* ==========================================================================
+   en.sorumatik.co — Interactive Formula Calculators, Indonesia UT Hub & CLS
+   ========================================================================== */
+
+.sorm-calc-card {
+  margin: 0 0 18px 0;
+  padding: 16px;
+  border: 1px solid var(--primary-low-mid, #d0d7de);
+  border-radius: 12px;
+  background: var(--secondary, #ffffff);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  contain: layout style;
+}
+
+.sorm-calc-card__title {
+  margin: 0 0 6px 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--primary, #111827);
+}
+
+.sorm-calc-card__formula {
+  margin: 0 0 12px 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--primary-very-low, #f6f8fa);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.92rem;
+}
+
+.sorm-calc-card__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.sorm-calc-card__field label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.sorm-calc-card__field input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid var(--primary-low-mid, #cbd5e1);
+  border-radius: 8px;
+  font-size: 0.95rem;
+}
+
+.sorm-calc-card__result {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(37, 99, 235, 0.08);
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+
+.sorm-calc-card__steps {
+  margin-top: 6px;
+  font-size: 0.85rem;
+  color: var(--primary-high, #374151);
+}
+
+.sorm-id-hub-box {
+  margin: 14px 0;
+  padding: 12px 14px;
+  border-left: 4px solid var(--tertiary, #2563eb);
+  border-radius: 8px;
+  background: var(--primary-very-low, #f8fafc);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+/* Mobile CLS guard matching sorumatik.co component 606 */
+@media screen and (max-width: 767px) {
+  #main-outlet-wrapper {
+    overflow-x: clip;
+  }
+
+  .discovery-list-container-top-outlet.discourse-adplugin,
+  .topic-above-post-stream-outlet.discourse-adplugin,
+  .topic-above-suggested-outlet.discourse-adplugin {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: minmax(328px, auto) !important;
+    align-content: start !important;
+    margin: 8px 0 !important;
+    contain: layout style !important;
+  }
+
+  .ad-connector {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: minmax(308px, auto) !important;
+    align-content: start !important;
+    margin: 8px 0 !important;
+    contain: layout style !important;
+  }
+
+  .discovery-list-container-top-outlet.discourse-adplugin > *,
+  .topic-above-post-stream-outlet.discourse-adplugin > *,
+  .topic-above-suggested-outlet.discourse-adplugin > *,
+  .ad-connector > * {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  .google-adsense[class*="adsense-"] {
+    margin: 0 !important;
+    padding: 2px 0 !important;
+    box-sizing: border-box !important;
+    contain: layout style !important;
+  }
+
+  .google-adsense[class*="adsense-"]:has(ins.adsbygoogle[data-ad-status="unfilled"]) {
+    display: block !important;
+    visibility: hidden !important;
+  }
+}

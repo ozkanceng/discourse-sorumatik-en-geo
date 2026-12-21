@@ -1,0 +1,22 @@
+<!-- Cross-domain hreflang for en.sorumatik.co <-> sorumatik.co -->
+<script>
+(function () {
+  var p = window.location.pathname || "/";
+  if (p === "/" || p === "/latest" || p === "/categories") {
+    var links = [
+      { lang: "en", href: "https://en.sorumatik.co/" },
+      { lang: "tr", href: "https://sorumatik.co/" },
+      { lang: "x-default", href: "https://en.sorumatik.co/" }
+    ];
+    links.forEach(function (item) {
+      if (!document.querySelector('link[rel="alternate"][hreflang="' + item.lang + '"]')) {
+        var el = document.createElement("link");
+        el.rel = "alternate";
+        el.hreflang = item.lang;
+        el.href = item.href;
+        document.head.appendChild(el);
+      }
+    });
+  }
+})();
+</script>
