@@ -3,13 +3,22 @@
    ========================================================================== */
 
 .sorm-calc-card {
-  margin: 0 0 18px 0;
+  margin: 18px 0 8px 0;
   padding: 16px;
   border: 1px solid var(--primary-low-mid, #d0d7de);
   border-radius: 12px;
   background: var(--secondary, #ffffff);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
   contain: layout style;
+}
+
+.sorm-calc-card__links {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--primary-low, #e5e7eb);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--primary-medium, #6b7280);
 }
 
 .sorm-calc-card__title {
@@ -119,5 +128,16 @@
   .google-adsense[class*="adsense-"]:has(ins.adsbygoogle[data-ad-status="unfilled"]) {
     display: block !important;
     visibility: hidden !important;
+  }
+
+  .post-stream,
+  .topic-post,
+  #topic-title {
+    overflow-anchor: auto;
+  }
+
+  .topic-body .cooked img {
+    max-width: 100%;
+    height: auto;
   }
 }

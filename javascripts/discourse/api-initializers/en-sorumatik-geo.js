@@ -254,13 +254,24 @@ const CALCULATORS = [
   },
   {
     id: "ounces-cups",
-    match: /ounce.*cup|cup.*ounce|fl-oz/i,
+    match: /ounce.*cup|cup.*ounce|fl-oz|\boz\b.*cup|cup.*\boz\b/i,
     title: "Interactive Cups ↔ Fluid Ounces Converter (US)",
     formula: "1 US Cup = 8 US Fluid Ounces (fl oz) · 1 Cup ≈ 236.588 mL",
     fields: [{ key: "c", label: "Cups (US)", def: "1" }],
     compute: ({ c }) => ({
       answer: `${c} US cup(s) = ${(c * 8).toFixed(2)} fl oz (${(c * 236.588).toFixed(1)} mL)`,
       steps: `Step 1: ${c} × 8 fl oz = ${(c * 8).toFixed(2)} fl oz`,
+    }),
+  },
+  {
+    id: "quarts-cups",
+    match: /quart.*cup|cup.*quart/i,
+    title: "Interactive Quarts ↔ Cups Converter (US)",
+    formula: "1 US Quart = 4 US Cups · 1 US Cup = 0.25 US Quarts",
+    fields: [{ key: "q", label: "Quarts (US)", def: "1" }],
+    compute: ({ q }) => ({
+      answer: `${q} US quart(s) = ${(q * 4).toFixed(2)} US cups (${(q * 32).toFixed(1)} fl oz)`,
+      steps: `Step 1: ${q} × 4 cups = ${(q * 4).toFixed(2)} cups`,
     }),
   },
   {
@@ -301,6 +312,30 @@ function cleanAuthor(author) {
   }
 }
 
+const FORMULA_HUB_LINKS = [
+  { id: "ounces-cups", label: "Cups to Oz", url: "https://en.sorumatik.co/t/how-many-ounces-in-a-cup-8-fl-oz-free-cups-to-oz-converter/120406" },
+  { id: "cylinder-volume", label: "Cylinder Volume", url: "https://en.sorumatik.co/t/cylinder-volume-formula-v-r-h-free-step-by-step-calculator/287062" },
+  { id: "sphere-volume", label: "Sphere Volume", url: "https://en.sorumatik.co/t/sphere-volume-formula-v-4-3-r-free-step-by-step-calculator/199397" },
+  { id: "pyramid-volume", label: "Pyramid Volume", url: "https://en.sorumatik.co/t/pyramid-volume-formula-v-1-3-lwh-free-step-by-step-calculator/286683" },
+  { id: "cone-volume", label: "Cone Volume", url: "https://en.sorumatik.co/t/cone-volume-formula-v-1-3-r-h-free-step-by-step-calculator/286471" },
+  { id: "cube-volume", label: "Cube Volume", url: "https://en.sorumatik.co/t/cube-volume-formula-v-a-free-step-by-step-calculator/199293" },
+  { id: "prism-volume", label: "Rectangular Prism", url: "https://en.sorumatik.co/t/rectangular-prism-volume-formula-v-lwh-free-calculator/202335" },
+  { id: "circle-area", label: "Circle Area", url: "https://en.sorumatik.co/t/circle-area-formula-a-r-free-step-by-step-calculator/323912" },
+  { id: "rectangle-area", label: "Rectangle Area", url: "https://en.sorumatik.co/t/rectangle-area-formula-a-l-x-w-free-step-by-step-calculator/201605" },
+  { id: "parallelogram-area", label: "Parallelogram Area", url: "https://en.sorumatik.co/t/parallelogram-area-formula-a-b-x-h-free-step-by-step-calculator/40909" },
+  { id: "trapezoid-area", label: "Trapezoid Area", url: "https://en.sorumatik.co/t/trapezoid-area-formula-a-1-2-a-b-h-free-step-by-step-calculator/286758" },
+  { id: "square-area", label: "Square Area", url: "https://en.sorumatik.co/t/square-area-formula-a-s-free-step-by-step-calculator/198366" },
+  { id: "decimal-to-fraction", label: "Decimal to Fraction", url: "https://en.sorumatik.co/t/decimal-to-fraction-converter-step-by-step-gcd-simplifier/92241" },
+];
+
+const scheduleIdle = (fn) => {
+  if (typeof window.requestIdleCallback === "function") {
+    window.requestIdleCallback(fn, { timeout: 600 });
+  } else {
+    setTimeout(fn, 1);
+  }
+};
+
 function mountCalculator(calc) {
   if (document.querySelector(`.sorm-calc-card[data-calc="${calc.id}"]`)) return;
   const target = document.querySelector(".topic-post .cooked");
@@ -321,6 +356,11 @@ function mountCalculator(calc) {
     })
     .join("");
 
+  const relatedLinksHtml = FORMULA_HUB_LINKS.filter((l) => l.id !== calc.id)
+    .slice(0, 6)
+    .map((l) => `<a href="${l.url}">${l.label}</a>`)
+    .join(" · ");
+
   card.innerHTML = `
     <div class="sorm-calc-card__title">${calc.title}</div>
     <div class="sorm-calc-card__formula">${calc.formula}</div>
@@ -329,9 +369,14 @@ function mountCalculator(calc) {
       <strong class="sorm-calc-answer"></strong>
       <div class="sorm-calc-card__steps"></div>
     </div>
+    <nav class="sorm-calc-card__links" aria-label="Related math calculators">
+      <strong>More Calculators:</strong> ${relatedLinksHtml}
+    </nav>
   `;
 
+  let rafPending = false;
   const update = () => {
+    rafPending = false;
     const vals = {};
     card.querySelectorAll("input[data-key]").forEach((inp) => {
       if (calc.rawInput) {
@@ -346,9 +391,14 @@ function mountCalculator(calc) {
     card.querySelector(".sorm-calc-card__steps").textContent = out.steps;
   };
 
-  card.addEventListener("input", update);
+  card.addEventListener("input", () => {
+    if (!rafPending) {
+      rafPending = true;
+      requestAnimationFrame(update);
+    }
+  });
   update();
-  target.prepend(card);
+  target.appendChild(card);
 
   upsertJsonLd("sorm-en-calc-schema", {
     "@context": "https://schema.org",
@@ -398,7 +448,7 @@ export default apiInitializer("1.8.0", (api) => {
     const path = window.location.pathname || "/";
     if (!path.startsWith("/t/")) {
       document.documentElement.lang = "en";
-      upsertJsonLd("sorm-en-calc-schema", null);
+      scheduleIdle(() => upsertJsonLd("sorm-en-calc-schema", null));
       return;
     }
 
@@ -407,38 +457,38 @@ export default apiInitializer("1.8.0", (api) => {
     const detectedLang = isIndonesian ? "id" : "en";
     document.documentElement.lang = detectedLang;
 
-    if (isIndonesian) {
-      enrichIndonesianMeta(titleText);
-    }
+    scheduleIdle(() => {
+      if (isIndonesian) {
+        enrichIndonesianMeta(titleText);
+      }
 
-    document
-      .querySelectorAll('script[type="application/ld+json"]:not(#sorm-en-calc-schema)')
-      .forEach((script) => {
-        try {
-          const json = JSON.parse(script.textContent);
-          if (json["@type"] !== "QAPage" || !json.mainEntity) return;
-          json.inLanguage = detectedLang;
-          const q = json.mainEntity;
-          q.inLanguage = detectedLang;
-          if (!q.text || !String(q.text).trim()) {
-            q.text = q.name || titleText;
+      document
+        .querySelectorAll('script[type="application/ld+json"]:not(#sorm-en-calc-schema)')
+        .forEach((script) => {
+          try {
+            const json = JSON.parse(script.textContent);
+            if (json["@type"] !== "QAPage" || !json.mainEntity) return;
+            json.inLanguage = detectedLang;
+            const q = json.mainEntity;
+            q.inLanguage = detectedLang;
+            if (!q.text || !String(q.text).trim()) {
+              q.text = q.name || titleText;
+            }
+            if (q.author) cleanAuthor(q.author);
+            const fixList = (list) => {
+              if (!list) return;
+              (Array.isArray(list) ? list : [list]).forEach((a) => {
+                if (a && a.author) cleanAuthor(a.author);
+              });
+            };
+            fixList(q.acceptedAnswer);
+            fixList(q.suggestedAnswer);
+            script.textContent = JSON.stringify(json);
+          } catch (e) {
+            // Ignore non-QAPage blocks
           }
-          if (q.author) cleanAuthor(q.author);
-          const fixList = (list) => {
-            if (!list) return;
-            (Array.isArray(list) ? list : [list]).forEach((a) => {
-              if (a && a.author) cleanAuthor(a.author);
-            });
-          };
-          fixList(q.acceptedAnswer);
-          fixList(q.suggestedAnswer);
-          script.textContent = JSON.stringify(json);
-        } catch (e) {
-          // Ignore non-QAPage blocks
-        }
-      });
+        });
 
-    requestAnimationFrame(() => {
       if (isIndonesian) {
         upsertJsonLd("sorm-en-calc-schema", null);
         mountIndonesianHubBox(path, titleText);
