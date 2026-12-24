@@ -20,3 +20,31 @@
   }
 })();
 </script>
+<!-- Deferred zero-quota GA4 loader for en.sorumatik.co (0ms initial TBT) -->
+<script>
+(function () {
+  var GA_ID = "G-X36Z2BKN1V";
+  if (document.getElementById("data-ga-universal-analytics") || window.__sormGaDeferredInit) return;
+  window.__sormGaDeferredInit = true;
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+  window.gtag("js", new Date());
+  window.gtag("config", GA_ID, { cookie_domain: "auto" });
+
+  var loaded = false;
+  function loadGtag() {
+    if (loaded) return;
+    loaded = true;
+    events.forEach(function (ev) { window.removeEventListener(ev, loadGtag, opts); });
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=" + GA_ID;
+    document.head.appendChild(s);
+  }
+
+  var events = ["pointerdown", "keydown", "touchstart", "wheel"];
+  var opts = { passive: true, once: true };
+  events.forEach(function (ev) { window.addEventListener(ev, loadGtag, opts); });
+  window.addEventListener("load", function () { setTimeout(loadGtag, 15000); }, { once: true });
+})();
+</script>

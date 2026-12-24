@@ -444,7 +444,16 @@ function mountIndonesianHubBox(path, titleText) {
 }
 
 export default apiInitializer("1.8.0", (api) => {
-  api.onPageChange(() => {
+  let isFirstPageView = true;
+  api.onPageChange((url, title) => {
+    if (isFirstPageView) {
+      isFirstPageView = false;
+    } else if (window.__sormGaDeferredInit && typeof window.gtag === "function") {
+      window.gtag("event", "page_view", {
+        page_path: url || window.location.pathname + window.location.search,
+        page_title: title || document.title,
+      });
+    }
     const path = window.location.pathname || "/";
     if (!path.startsWith("/t/")) {
       document.documentElement.lang = "en";
